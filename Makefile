@@ -20,9 +20,21 @@ EXTRA_DEPS := $(find $(CURDIR)/build -type f -print) Makefile
 unexport GOFLAGS
 GOOS?=linux
 GOARCH?=$(shell go env GOARCH)
-GOENV=GOOS=${GOOS} GOARCH=${GOARCH} CGO_ENABLED=1 GOEXPERIMENT=boringcrypto GOFIPS140=off GOFLAGS=
+# Native Go FIPS mode (Go 1.24+); GOEXPERIMENT=boringcrypto was removed from
+# the Go toolchains shipped in current build images.
+GOENV=GOOS=${GOOS} GOARCH=${GOARCH} CGO_ENABLED=1 GOFIPS140=v1.0.0 GOFLAGS=
 
-GOBUILDFLAGS=-gcflags="all=-trimpath=${GOPATH}" -asmflags="all=-trimpath=${GOPATH}" -tags="fips_enabled"
+FIPS_BUILD_TAGS=fips_enabled
+# Red Hat Go toolsets use OpenSSL by default on Linux with cgo. Select the
+# native Go crypto implementation for FIPS-enabled builds instead.
+ifneq (,$(findstring Red Hat,$(shell go version)))
+FIPS_BUILD_TAGS:=${FIPS_BUILD_TAGS},no_openssl
+endif
+GOBUILDFLAGS=-gcflags="all=-trimpath=${GOPATH}" -asmflags="all=-trimpath=${GOPATH}" -tags="${FIPS_BUILD_TAGS}"
+ifeq (${GOOS},linux)
+# Native Go crypto may not pull in cgo, so explicitly retain dynamic linking.
+GOBUILDFLAGS+=-ldflags="-linkmode=external"
+endif
 
 #eg, -v
 TESTOPTS ?=
