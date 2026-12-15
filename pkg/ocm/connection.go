@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	sdk "github.com/openshift-online/ocm-sdk-go"
+	"github.com/openshift/ocm-agent/pkg/consts"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -26,6 +27,9 @@ func (b *ConnectionBuilder) Build(baseUrl string, clusterId string, accessToken 
 
 	// Hard-code some values
 	builder.URL(baseUrl)
+
+	// Identify ocm-agent in the User-Agent header for requests to the OCM API.
+	builder.Agent(consts.OCMAgentUserAgent)
 
 	authToken := fmt.Sprintf("%v:%v", clusterId, accessToken)
 	builder.Tokens(authToken)
