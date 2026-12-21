@@ -27,6 +27,10 @@ const (
 	// Service name for the sending service logs
 	ServiceLogServiceName = "SREManualAction"
 
+	// OCMAgentUserAgent is the User-Agent header value ocm-agent sets on its
+	// requests to the OCM API so its traffic can be identified.
+	OCMAgentUserAgent = "ocm-agent"
+
 	// The URI parameter that represents the upgrade policy ID in OCM
 	UpgradePolicyIdParam = "upgrade_policy_id"
 

@@ -275,7 +275,7 @@ func (o *serveOptions) Run() error {
 			}
 		}
 
-		sdkclient, err = sdk.NewConnectionBuilder().URL(ocmAgentURL).Client(ocmAgentClientID, ocmAgentClientSecret).Insecure(false).Build()
+		sdkclient, err = sdk.NewConnectionBuilder().URL(ocmAgentURL).Client(ocmAgentClientID, ocmAgentClientSecret).Agent(consts.OCMAgentUserAgent).Insecure(false).Build()
 		if err != nil {
 			o.logger.WithError(err).Fatal("Can't initialise OCM sdk.connection client in fleet mode")
 			return err
